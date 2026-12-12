@@ -10,14 +10,16 @@
       "name": "MaterialX",
       "description": "Material 3 Expressive customization",
       "author": "@DiasProject",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "icon": "exteraPlugins/1",
       "app_version": ">=12.5.1",
-      "sdk_version": ">=1.4.4.3",
+      "sdk_version": ">=1.4.6.4",
       "category": ["appearance", "tools"],
       "file": "plugins/materialx/materialx.plugin",
-      "sha256": "77dc8a5d16d0f500b5526b8ee9a7e7dc0a3be4f7791adb70a122e084f1642b70",
-      "size": 4970
+      "sha256": "438400a9984cbcc6e7ea9a7404fbbb51c53e10417ba9a16728072e776994b681",
+      "size": 7271
     }
   ]
 }
+
+
