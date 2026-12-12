@@ -1,6 +1,7 @@
 from typing import Any, List
 
-from base_plugin import BasePlugin
+from base_plugin import BasePlugin, MethodHook
+from hook_utils import get_method
 from ui.settings import Header, Switch, Selector, Text, Divider
 
 
@@ -8,22 +9,73 @@ __id__ = "materialx"
 __name__ = "MaterialX"
 __description__ = "Material 3 Expressive customization"
 __author__ = "@DiasProject"
-__version__ = "1.1.1"
+__version__ = "1.1.2"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
 __category__ = ["appearance", "tools"]
 
 
+class ActionBarTitleHook(MethodHook):
+
+    def __init__(self, plugin):
+        self.plugin = plugin
+
+    def after_hooked_method(self, param):
+        self.plugin.logger.info(
+            "MaterialX: ActionBar.setTitle hook detected"
+        )
+
+
 class MaterialXPlugin(BasePlugin):
 
-    def _save_switch(self, key: str, value: bool) -> None:
-        self.set_setting(key, bool(value))
-        self.logger.info(f"MaterialX saved: {key}={value}")
+    def on_plugin_load(self):
+        self.logger.info("MaterialX 1.1.2 loaded")
 
-    def _save_selector(self, key: str, value: int) -> None:
+        if not self.get_setting("enabled", True):
+            self.logger.info("MaterialX is disabled in settings")
+            return
+
+        try:
+            method = get_method(
+                "org.telegram.ui.ActionBar.ActionBar",
+                "setTitle",
+                "java.lang.CharSequence"
+            )
+
+            if method is None:
+                self.logger.info(
+                    "MaterialX: ActionBar.setTitle not found"
+                )
+                return
+
+            self.title_hook = ActionBarTitleHook(self)
+
+            result = self.hook_method(
+                method,
+                self.title_hook,
+                priority=10
+            )
+
+            if result:
+                self.logger.info(
+                    "MaterialX: Xposed hook installed"
+                )
+            else:
+                self.logger.info(
+                    "MaterialX: Xposed hook installation failed"
+                )
+
+        except Exception:
+            self.logger.exception(
+                "MaterialX: Xposed hook error"
+            )
+
+    def _save_switch(self, key, value):
+        self.set_setting(key, bool(value))
+
+    def _save_selector(self, key, value):
         self.set_setting(key, int(value))
-        self.logger.info(f"MaterialX saved: {key}={value}")
 
     def _on_enabled_change(self, value):
         self._save_switch("enabled", value)
@@ -49,8 +101,11 @@ class MaterialXPlugin(BasePlugin):
     def create_settings(self) -> List[Any]:
         return [
             Header(text="MATERIALX"),
-            Text(text="Material 3 Expressive",
-                 subtext="Customization settings"),
+
+            Text(
+                text="Material 3 Expressive",
+                subtext="Customization settings"
+            ),
 
             Divider(text="GENERAL"),
 
@@ -122,8 +177,7 @@ class MaterialXPlugin(BasePlugin):
             Divider(text="INFORMATION"),
 
             Text(
-                text="MaterialX 1.1.1",
-                subtext="Settings persistence callbacks enabled. "
-                        "Visual integration is not connected yet."
+                text="MaterialX 1.1.2",
+                subtext="Xposed hook test"
             )
         ]
