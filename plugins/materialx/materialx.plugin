@@ -1,0 +1,84 @@
+from typing import Any, List
+
+from base_plugin import BasePlugin
+from ui.settings import Header, Switch, Divider, Text
+
+__id__ = "materialx"
+__name__ = "MaterialX"
+__description__ = "Material 3 Expressive customization"
+__author__ = "@DiasProject"
+__version__ = "1.0.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=12.5.1"
+__sdk_version__ = ">=1.4.4.3"
+__category__ = ["appearance", "tools"]
+
+
+class MaterialXPlugin(BasePlugin):
+
+    def on_plugin_load(self):
+        self.logger.info("MaterialX 1.0.0 loaded")
+
+    def on_plugin_unload(self):
+        self.logger.info("MaterialX unloaded")
+
+    def create_settings(self) -> List[Any]:
+
+        return [
+            Header(text="MATERIALX"),
+
+            Text(
+                text="Material 3 Expressive",
+                subtext="Modern Android design by @DiasProject"
+            ),
+
+            Divider(),
+
+            Header(text="Appearance"),
+
+            Switch(
+                key="expressive",
+                text="Expressive Design",
+                subtext="Enable expressive design option",
+                default=True
+            ),
+
+            Switch(
+                key="rounded",
+                text="Rounded Elements",
+                subtext="Rounded interface style option",
+                default=True
+            ),
+
+            Switch(
+                key="animations",
+                text="Smooth Animations",
+                subtext="Animation option",
+                default=True
+            ),
+
+            Divider(),
+
+            Header(text="Color Scheme"),
+
+            Switch(
+                key="dynamic_colors",
+                text="Dynamic Colors",
+                subtext="Dynamic color option",
+                default=True
+            ),
+
+            Divider(),
+
+            Header(text="Information"),
+
+            Text(
+                text="MaterialX 1.0.0",
+                subtext="Created by @DiasProject"
+            ),
+
+            Text(
+                text="Compatibility",
+                subtext="exteraGram 13.2.2 | SDK >=1.4.4.3"
+            )
+        ]
