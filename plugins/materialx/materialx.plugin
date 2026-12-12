@@ -1,111 +1,75 @@
 from typing import Any, List
 
-from android.graphics import Color
-from android.graphics.drawable import GradientDrawable
-from android.widget import LinearLayout, TextView
-from org.telegram.messenger import AndroidUtilities
-from org.telegram.ui.Components import LayoutHelper
-
 from base_plugin import BasePlugin
-from ui.settings import (
-    Header, Switch, Divider, Text,
-    Custom, SimpleSettingFactory
-)
+from hook_utils import find_class, java_class
+from ui.settings import Header, Text
 
 __id__ = "materialx"
 __name__ = "MaterialX"
-__description__ = "Material 3 Expressive customization"
+__description__ = "Material 3 Expressive diagnostics"
 __author__ = "@DiasProject"
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
 __category__ = ["appearance", "tools"]
 
 
-def create_preview(context, list_view, current_account, class_guid, resources_provider):
-    layout = LinearLayout(context)
-    layout.setOrientation(LinearLayout.VERTICAL)
-    layout.setPadding(20, 20, 20, 20)
-
-    background = GradientDrawable()
-    background.setColor(Color.rgb(242, 237, 248))
-    background.setCornerRadius(AndroidUtilities.dp(24))
-    layout.setBackground(background)
-
-    title = TextView(context)
-    title.setText("Material You")
-    title.setTextColor(Color.rgb(35, 29, 42))
-    title.setTextSize(22)
-
-    layout.addView(title)
-
-    subtitle = TextView(context)
-    subtitle.setText("Expressive design by MaterialX")
-    subtitle.setTextColor(Color.rgb(75, 68, 82))
-    subtitle.setTextSize(14)
-
-    layout.addView(
-        subtitle,
-        LayoutHelper.createLinear(
-            LayoutHelper.MATCH_PARENT,
-            LayoutHelper.WRAP_CONTENT,
-            0, 8, 0, 0
-        )
-    )
-
-    return layout
-
-
-def bind_preview(view, item, divider, adapter, list_view):
-    pass
-
-
-PreviewFactory = SimpleSettingFactory(
-    create_preview,
-    bind_preview,
-    is_clickable=False,
-    is_shadow=False
-)
-
-
 class MaterialXPlugin(BasePlugin):
 
-    def on_plugin_load(self):
-        self.logger.info("MaterialX 1.0.1 loaded")
-
-    def on_plugin_unload(self):
-        self.logger.info("MaterialX unloaded")
-
     def create_settings(self) -> List[Any]:
-        return [
+        result = [
             Header(text="MATERIALX"),
             Text(
-                text="Material 3 Expressive",
-                subtext="Created by @DiasProject"
+                text="ExteraConfig inspection",
+                subtext="Read-only diagnostic. No app settings are changed."
             ),
-            Custom(factory=PreviewFactory.instance.java),
-            Divider(),
-            Header(text="Appearance"),
-            Switch(
-                key="rounded",
-                text="Rounded Elements",
-                default=True
-            ),
-            Switch(
-                key="dynamic_colors",
-                text="Dynamic Colors",
-                default=True
-            ),
-            Switch(
-                key="animations",
-                text="Smooth Animations",
-                default=True
-            ),
-            Divider(),
-            Header(text="Information"),
-            Text(
-                text="MaterialX 1.0.1",
-                subtext="exteraGram"
-            )
+            Header(text="Matching fields")
         ]
+
+        try:
+            config_proxy = find_class("com.exteragram.messenger.ExteraConfig")
+            if config_proxy is None:
+                result.append(Text(
+                    text="ExteraConfig not found",
+                    subtext="Check the app build and SDK."
+                ))
+                return result
+
+            config_class = java_class(config_proxy)
+            if config_class is None:
+                result.append(Text(
+                    text="Could not access Java class",
+                    subtext="Reflection returned no class."
+                ))
+                return result
+
+            fields = config_class.getDeclaredFields()
+            keywords = (
+                "theme", "color", "radius", "avatar",
+                "round", "monet", "corner", "background"
+            )
+            matches = []
+
+            for field in fields:
+                name = str(field.getName())
+                if any(word in name.lower() for word in keywords):
+                    field_type = str(field.getType().getName())
+                    matches.append((name, field_type))
+
+            if not matches:
+                result.append(Text(
+                    text="No matching fields found",
+                    subtext="This does not prove that theme settings are unavailable."
+                ))
+            else:
+                for name, field_type in matches:
+                    result.append(Text(text=name, subtext=field_type))
+
+        except Exception as error:
+            result.append(Text(
+                text="Inspection failed",
+                subtext=str(error)[:180]
+            ))
+
+        return result
