@@ -1,14 +1,14 @@
 from typing import Any, List
 
 from base_plugin import BasePlugin
-from ui.settings import Header, Switch, Selector, Input, Text, Divider
+from ui.settings import Header, Switch, Selector, Text, Divider
 
 
 __id__ = "materialx"
 __name__ = "MaterialX"
 __description__ = "Material 3 Expressive customization"
 __author__ = "@DiasProject"
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
@@ -17,13 +17,40 @@ __category__ = ["appearance", "tools"]
 
 class MaterialXPlugin(BasePlugin):
 
+    def _save_switch(self, key: str, value: bool) -> None:
+        self.set_setting(key, bool(value))
+        self.logger.info(f"MaterialX saved: {key}={value}")
+
+    def _save_selector(self, key: str, value: int) -> None:
+        self.set_setting(key, int(value))
+        self.logger.info(f"MaterialX saved: {key}={value}")
+
+    def _on_enabled_change(self, value):
+        self._save_switch("enabled", value)
+
+    def _on_corners_change(self, value):
+        self._save_switch("corners_enabled", value)
+
+    def _on_switches_change(self, value):
+        self._save_switch("modern_switches", value)
+
+    def _on_sliders_change(self, value):
+        self._save_switch("modern_sliders", value)
+
+    def _on_navigation_change(self, value):
+        self._save_switch("pixel_navigation", value)
+
+    def _on_preset_change(self, value):
+        self._save_selector("preset", value)
+
+    def _on_radius_change(self, value):
+        self._save_selector("corner_radius", value)
+
     def create_settings(self) -> List[Any]:
         return [
             Header(text="MATERIALX"),
-            Text(
-                text="Material 3 Expressive",
-                subtext="Customization settings"
-            ),
+            Text(text="Material 3 Expressive",
+                 subtext="Customization settings"),
 
             Divider(text="GENERAL"),
 
@@ -31,7 +58,7 @@ class MaterialXPlugin(BasePlugin):
                 key="enabled",
                 text="Enable MaterialX",
                 default=True,
-                subtext="Enable plugin preferences"
+                on_change=self._on_enabled_change
             ),
 
             Selector(
@@ -42,7 +69,8 @@ class MaterialXPlugin(BasePlugin):
                     "Pixel Experience",
                     "Material You",
                     "Material Expressive"
-                ]
+                ],
+                on_change=self._on_preset_change
             ),
 
             Divider(text="EXPRESSIVE CORNERS"),
@@ -50,7 +78,8 @@ class MaterialXPlugin(BasePlugin):
             Switch(
                 key="corners_enabled",
                 text="Expressive Corners",
-                default=True
+                default=True,
+                on_change=self._on_corners_change
             ),
 
             Selector(
@@ -63,7 +92,8 @@ class MaterialXPlugin(BasePlugin):
                     "Large - 16dp",
                     "Extra Large - 24dp",
                     "Full - 32dp"
-                ]
+                ],
+                on_change=self._on_radius_change
             ),
 
             Divider(text="INTERFACE"),
@@ -71,25 +101,29 @@ class MaterialXPlugin(BasePlugin):
             Switch(
                 key="modern_switches",
                 text="Material Switches",
-                default=True
+                default=True,
+                on_change=self._on_switches_change
             ),
 
             Switch(
                 key="modern_sliders",
                 text="Material Sliders",
-                default=True
+                default=True,
+                on_change=self._on_sliders_change
             ),
 
             Switch(
                 key="pixel_navigation",
                 text="Pixel Navigation",
-                default=False
+                default=False,
+                on_change=self._on_navigation_change
             ),
 
             Divider(text="INFORMATION"),
 
             Text(
-                text="MaterialX 1.1.0",
-                subtext="Settings prototype. Appearance integration is not connected yet."
+                text="MaterialX 1.1.1",
+                subtext="Settings persistence callbacks enabled. "
+                        "Visual integration is not connected yet."
             )
         ]
