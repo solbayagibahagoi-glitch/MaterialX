@@ -1,14 +1,14 @@
 from typing import Any, List
 
 from base_plugin import BasePlugin
-from hook_utils import find_class, java_class
-from ui.settings import Header, Text
+from ui.settings import Header, Switch, Selector, Input, Text, Divider
+
 
 __id__ = "materialx"
 __name__ = "MaterialX"
-__description__ = "Material 3 Expressive diagnostics"
-__author__ = "@DiasProject"
-__version__ = "1.0.2"
+__description__ = "Material 3 Expressive customization"
+__author__ = "Dias"
+__version__ = "1.1.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
@@ -18,58 +18,78 @@ __category__ = ["appearance", "tools"]
 class MaterialXPlugin(BasePlugin):
 
     def create_settings(self) -> List[Any]:
-        result = [
+        return [
             Header(text="MATERIALX"),
             Text(
-                text="ExteraConfig inspection",
-                subtext="Read-only diagnostic. No app settings are changed."
+                text="Material 3 Expressive",
+                subtext="Customization settings"
             ),
-            Header(text="Matching fields")
-        ]
 
-        try:
-            config_proxy = find_class("com.exteragram.messenger.ExteraConfig")
-            if config_proxy is None:
-                result.append(Text(
-                    text="ExteraConfig not found",
-                    subtext="Check the app build and SDK."
-                ))
-                return result
+            Divider(text="GENERAL"),
 
-            config_class = java_class(config_proxy)
-            if config_class is None:
-                result.append(Text(
-                    text="Could not access Java class",
-                    subtext="Reflection returned no class."
-                ))
-                return result
+            Switch(
+                key="enabled",
+                text="Enable MaterialX",
+                default=True,
+                subtext="Enable plugin preferences"
+            ),
 
-            fields = config_class.getDeclaredFields()
-            keywords = (
-                "theme", "color", "radius", "avatar",
-                "round", "monet", "corner", "background"
+            Selector(
+                key="preset",
+                text="Design preset",
+                default=0,
+                items=[
+                    "Pixel Experience",
+                    "Material You",
+                    "Material Expressive"
+                ]
+            ),
+
+            Divider(text="EXPRESSIVE CORNERS"),
+
+            Switch(
+                key="corners_enabled",
+                text="Expressive Corners",
+                default=True
+            ),
+
+            Selector(
+                key="corner_radius",
+                text="Corner radius",
+                default=2,
+                items=[
+                    "Small - 8dp",
+                    "Medium - 12dp",
+                    "Large - 16dp",
+                    "Extra Large - 24dp",
+                    "Full - 32dp"
+                ]
+            ),
+
+            Divider(text="INTERFACE"),
+
+            Switch(
+                key="modern_switches",
+                text="Material Switches",
+                default=True
+            ),
+
+            Switch(
+                key="modern_sliders",
+                text="Material Sliders",
+                default=True
+            ),
+
+            Switch(
+                key="pixel_navigation",
+                text="Pixel Navigation",
+                default=False
+            ),
+
+            Divider(text="INFORMATION"),
+
+            Text(
+                text="MaterialX 1.1.0",
+                subtext="Settings prototype. Appearance integration is not connected yet."
             )
-            matches = []
-
-            for field in fields:
-                name = str(field.getName())
-                if any(word in name.lower() for word in keywords):
-                    field_type = str(field.getType().getName())
-                    matches.append((name, field_type))
-
-            if not matches:
-                result.append(Text(
-                    text="No matching fields found",
-                    subtext="This does not prove that theme settings are unavailable."
-                ))
-            else:
-                for name, field_type in matches:
-                    result.append(Text(text=name, subtext=field_type))
-
-        except Exception as error:
-            result.append(Text(
-                text="Inspection failed",
-                subtext=str(error)[:180]
-            ))
-
-        return result
+        ]
