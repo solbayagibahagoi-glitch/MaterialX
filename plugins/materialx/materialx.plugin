@@ -1,84 +1,111 @@
 from typing import Any, List
 
+from android.graphics import Color
+from android.graphics.drawable import GradientDrawable
+from android.widget import LinearLayout, TextView
+from org.telegram.messenger import AndroidUtilities
+from org.telegram.ui.Components import LayoutHelper
+
 from base_plugin import BasePlugin
-from ui.settings import Header, Switch, Divider, Text
+from ui.settings import (
+    Header, Switch, Divider, Text,
+    Custom, SimpleSettingFactory
+)
 
 __id__ = "materialx"
 __name__ = "MaterialX"
 __description__ = "Material 3 Expressive customization"
 __author__ = "@DiasProject"
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.4.3"
 __category__ = ["appearance", "tools"]
 
 
+def create_preview(context, list_view, current_account, class_guid, resources_provider):
+    layout = LinearLayout(context)
+    layout.setOrientation(LinearLayout.VERTICAL)
+    layout.setPadding(20, 20, 20, 20)
+
+    background = GradientDrawable()
+    background.setColor(Color.rgb(242, 237, 248))
+    background.setCornerRadius(AndroidUtilities.dp(24))
+    layout.setBackground(background)
+
+    title = TextView(context)
+    title.setText("Material You")
+    title.setTextColor(Color.rgb(35, 29, 42))
+    title.setTextSize(22)
+
+    layout.addView(title)
+
+    subtitle = TextView(context)
+    subtitle.setText("Expressive design by MaterialX")
+    subtitle.setTextColor(Color.rgb(75, 68, 82))
+    subtitle.setTextSize(14)
+
+    layout.addView(
+        subtitle,
+        LayoutHelper.createLinear(
+            LayoutHelper.MATCH_PARENT,
+            LayoutHelper.WRAP_CONTENT,
+            0, 8, 0, 0
+        )
+    )
+
+    return layout
+
+
+def bind_preview(view, item, divider, adapter, list_view):
+    pass
+
+
+PreviewFactory = SimpleSettingFactory(
+    create_preview,
+    bind_preview,
+    is_clickable=False,
+    is_shadow=False
+)
+
+
 class MaterialXPlugin(BasePlugin):
 
     def on_plugin_load(self):
-        self.logger.info("MaterialX 1.0.0 loaded")
+        self.logger.info("MaterialX 1.0.1 loaded")
 
     def on_plugin_unload(self):
         self.logger.info("MaterialX unloaded")
 
     def create_settings(self) -> List[Any]:
-
         return [
             Header(text="MATERIALX"),
-
             Text(
                 text="Material 3 Expressive",
-                subtext="Modern Android design by @DiasProject"
+                subtext="Created by @DiasProject"
             ),
-
+            Custom(factory=PreviewFactory.instance.java),
             Divider(),
-
             Header(text="Appearance"),
-
-            Switch(
-                key="expressive",
-                text="Expressive Design",
-                subtext="Enable expressive design option",
-                default=True
-            ),
-
             Switch(
                 key="rounded",
                 text="Rounded Elements",
-                subtext="Rounded interface style option",
                 default=True
             ),
-
-            Switch(
-                key="animations",
-                text="Smooth Animations",
-                subtext="Animation option",
-                default=True
-            ),
-
-            Divider(),
-
-            Header(text="Color Scheme"),
-
             Switch(
                 key="dynamic_colors",
                 text="Dynamic Colors",
-                subtext="Dynamic color option",
                 default=True
             ),
-
-            Divider(),
-
-            Header(text="Information"),
-
-            Text(
-                text="MaterialX 1.0.0",
-                subtext="Created by @DiasProject"
+            Switch(
+                key="animations",
+                text="Smooth Animations",
+                default=True
             ),
-
+            Divider(),
+            Header(text="Information"),
             Text(
-                text="Compatibility",
-                subtext="exteraGram 13.2.2 | SDK >=1.4.4.3"
+                text="MaterialX 1.0.1",
+                subtext="exteraGram"
             )
         ]
