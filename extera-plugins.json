@@ -15,7 +15,10 @@
       "app_version": ">=12.5.1",
       "sdk_version": ">=1.4.4.3",
       "category": ["appearance", "tools"],
-      "file": "plugins/materialx/materialx.plugin"
+      "file": "plugins/materialx/materialx.plugin",
+      "sha256": "a71d82fc74b1f4568319db2adb0956c5923e636168b50e5f4e4ceef11a7eeb15",
+      "size": 2071,
+      "updated_at": "2026-12-12T12:57:00Z"
     }
   ]
 }
