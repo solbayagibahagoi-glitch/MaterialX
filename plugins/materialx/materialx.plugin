@@ -7,7 +7,7 @@ from ui.settings import Header, Switch, Selector, Input, Text, Divider
 __id__ = "materialx"
 __name__ = "MaterialX"
 __description__ = "Material 3 Expressive customization"
-__author__ = "@j2O12"
+__author__ = "@DiasProject"
 __version__ = "1.1.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
