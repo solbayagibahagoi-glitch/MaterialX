@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "MaterialX",
+  "description": "Material 3 Expressive customization for exteraGram",
+  "author": "@DiasProject",
+  "homepage": "https://github.com/solbayagibahagoi-glitch/MaterialX",
+  "plugins": [
+    {
+      "id": "materialx",
+      "name": "MaterialX",
+      "description": "Material 3 Expressive customization",
+      "author": "@DiasProject",
+      "version": "1.0.0",
+      "icon": "exteraPlugins/1",
+      "app_version": ">=12.5.1",
+      "sdk_version": ">=1.4.4.3",
+      "category": ["appearance", "tools"],
+      "file": "plugins/materialx/materialx.plugin"
+    }
+  ]
+}
