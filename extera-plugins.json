@@ -8,16 +8,16 @@
     {
       "id": "materialx",
       "name": "MaterialX",
-      "description": "Material 3 Expressive customization",
+      "description": "Material 3 Expressive diagnostics",
       "author": "@DiasProject",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "icon": "exteraPlugins/1",
       "app_version": ">=12.5.1",
       "sdk_version": ">=1.4.4.3",
       "category": ["appearance", "tools"],
       "file": "plugins/materialx/materialx.plugin",
-      "sha256": "04aea13ba789cf34b6efe7e9e89388bc1e63c10ec92650a2ede822d07a6f618b",
-      "size": 2960
+      "sha256": "fba4568cc590d8bf4eaec06602fe9e4a921440a16fa56e527dcc2504d2f0839d",
+      "size": 2435
     }
   ]
 }
