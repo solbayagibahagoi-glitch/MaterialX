@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "MaterialX",
-  "description": "Material 3 Expressive customization for exteraGram",
+  "description": "Material 3 Expressive customization",
   "author": "@DiasProject",
   "homepage": "https://github.com/solbayagibahagoi-glitch/MaterialX",
   "plugins": [
